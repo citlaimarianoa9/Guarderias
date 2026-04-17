@@ -3,57 +3,70 @@
 namespace App\Http\Controllers;
 
 use App\Models\Familiar;
+use App\Models\Ninio;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class FamiliarController extends Controller
 {
     public function index()
     {
-        $familiares = Familiar::all();
+        // Join con personas para el nombre del familiar 
+        // y join con ninios->personas para el nombre del niño
+        $familiares = Familiar::join('personas as p_familiar', 'familiares.id_persona', '=', 'p_familiar.id_persona')
+            ->join('ninios', 'familiares.id_ninio', '=', 'ninios.id_ninio')
+            ->join('personas as p_ninio', 'ninios.id_persona', '=', 'p_ninio.id_persona')
+            ->select(
+                'familiares.*', 
+                'p_familiar.nom as nombre_familiar', 
+                'p_ninio.nom as nombre_ninio'
+            )
+            ->get();
+
         return view('familiares.index', compact('familiares'));
     }
 
     public function create()
     {
-        return view('familiares.create');
+        $personas = DB::table('personas')->get();
+        $ninios = Ninio::join('personas', 'ninios.id_persona', '=', 'personas.id_persona')
+            ->select('ninios.id_ninio', 'personas.nom as nombre_ninio')
+            ->get();
+
+        return view('familiares.create', compact('personas', 'ninios'));
     }
 
     public function store(Request $request)
     {
         Familiar::create($request->all());
-        return redirect()->route('familiares.index');
+        return redirect()->route('familiares.index')->with('success', 'Familiar registrado');
     }
 
-    public function show($id)
-    {
-        return "hola desde show";
-    }
-
-    // Cambiamos (Familiar $familiar) por ($id) para evitar errores de búsqueda
     public function edit($id)
     {
         $familiar = Familiar::findOrFail($id);
-        return view('familiares.edit', compact('familiar'));
+        $personas = DB::table('personas')->get();
+        $ninios = Ninio::join('personas', 'ninios.id_persona', '=', 'personas.id_persona')
+            ->select('ninios.id_ninio', 'personas.nom as nombre_ninio')
+            ->get();
+
+        return view('familiares.edit', compact('familiar', 'personas', 'ninios'));
     }
 
     public function update(Request $request, $id)
     {
        $familiar = Familiar::findOrFail($id);
        $familiar->update($request->all());
-       return redirect()->route('familiares.index');
+       return redirect()->route('familiares.index')->with('success', 'Familiar actualizado');
     }
+
     public function destroy($id)
-{
-    // 1. Buscamos al familiar
-    $familiar = Familiar::findOrFail($id);
+    {
+        $familiar = Familiar::findOrFail($id);
+        // Borramos registros dependientes en registro_cuentas
+        DB::table('registro_cuentas')->where('id_fam', $id)->delete();
+        $familiar->delete();
 
-    // 2. Borramos primero sus registros en 'registro_cuentas' 
-    // para que no haya quejas de la base de datos
-    \DB::table('registro_cuentas')->where('id_fam', $id)->delete();
-
-    // 3. Ahora que ya no tiene cuentas amarradas, borramos al familiar
-    $familiar->delete();
-
-    return redirect()->route('familiares.index');
-}           
+        return redirect()->route('familiares.index')->with('success', 'Familiar eliminado');
+    }           
 }

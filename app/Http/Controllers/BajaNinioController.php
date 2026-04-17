@@ -3,77 +3,62 @@
 namespace App\Http\Controllers;
 
 use App\Models\BajaNinio;
+use App\Models\Ninio;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BajaNinioController extends Controller
 {
     public function index()
     {
-        $bajas = BajaNinio::all(); 
+        $bajas = BajaNinio::join('ninios', 'baja_ninios.id_ninio', '=', 'ninios.id_ninio')
+            ->join('personas', 'ninios.id_persona', '=', 'personas.id_persona')
+            ->select(
+                'baja_ninios.*', 
+                'personas.nom as nombre_ninio', 
+                'ninios.matricula'
+            )
+            ->get();
+
         return view('baja_ninios.index', compact('bajas'));
     }
 
-    /**
-     * Muestra el formulario para crear una nueva baja.
-     */
     public function create()
     {
-        return view('baja_ninios.create');
+        $ninios = Ninio::join('personas', 'ninios.id_persona', '=', 'personas.id_persona')
+            ->select('ninios.id_ninio', 'personas.nom as nombre_ninio', 'ninios.matricula')
+            ->get();
+            
+        return view('baja_ninios.create', compact('ninios'));
     }
 
-    /**
-     * Guarda una nueva baja en la base de datos.
-     */
     public function store(Request $request)
     {
-        // Validamos y creamos el registro con los datos del formulario
         BajaNinio::create($request->all());
-        
-        // Redirigimos al usuario a la lista principal
-        return redirect()->route('baja_ninios.index');
+        return redirect()->route('baja_ninios.index')->with('success', 'Baja registrada');
     }
 
-    /**
-     * Muestra el detalle de una baja específica (opcional).
-     */
-    public function show(BajaNinio $bajaNinio)
-    {
-        return "Detalle de la baja: " . $bajaNinio->id_baja;
-    }
-
-    /**
-     * Muestra el formulario para editar una baja existente.
-     */
     public function edit($id)
     {
-        // Buscamos el registro por su ID (id_baja)
         $baja = BajaNinio::findOrFail($id);
-        
-        // Enviamos la variable 'baja' a la vista edit
-        return view('baja_ninios.edit', compact('baja'));
+        $ninios = Ninio::join('personas', 'ninios.id_persona', '=', 'personas.id_persona')
+            ->select('ninios.id_ninio', 'personas.nom as nombre_ninio')
+            ->get();
+            
+        return view('baja_ninios.edit', compact('baja', 'ninios'));
     }
 
-    /**
-     * Actualiza el registro en la base de datos.
-     */
     public function update(Request $request, $id)
     {
-        // Buscamos el registro y lo actualizamos con los nuevos datos
         $baja = BajaNinio::findOrFail($id);
         $baja->update($request->all());
-        
-        return redirect()->route('baja_ninios.index');
+        return redirect()->route('baja_ninios.index')->with('success', 'Actualizado');
     }
 
-    /**
-     * Elimina una baja de la base de datos.
-     */
     public function destroy($id)
     {
-        // Buscamos el registro por su ID y lo borramos
         $baja = BajaNinio::findOrFail($id);
         $baja->delete();
-        
-        return redirect()->route('baja_ninios.index');
+        return redirect()->route('baja_ninios.index')->with('success', 'Eliminado');
     }
 }

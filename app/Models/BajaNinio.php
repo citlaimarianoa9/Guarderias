@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Bajaninio extends Model
+class BajaNinio extends Model
 {
     // Nombre exacto de tu tabla en PHPMyAdmin
     protected $table = 'baja_ninios'; 

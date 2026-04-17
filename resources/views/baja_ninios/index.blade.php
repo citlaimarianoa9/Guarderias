@@ -16,23 +16,24 @@
                     <thead class="table-dark">
                         <tr>
                             <th>No</th>
-                            <th>ID Niño</th>
+                            <th>Matrícula</th>
+                            <th>Nombre del Niño</th>
                             <th>Motivo</th>
                             <th>Fecha</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {{-- USAMOS $bajas PORQUE ASÍ LO MANDAMOS DESDE EL CONTROLADOR --}}
                         @foreach($bajas as $baja)
                         <tr class="align-middle">
                             <td class="fw-bold">{{ $loop->iteration }}</td>
-                            <td>{{ $baja->id_ninio }}</td>
+                            <td>{{ $baja->matricula }}</td>
+                            <td class="fw-bold">{{ $baja->nombre_ninio }}</td>
                             <td>{{ $baja->motivo }}</td>
                             <td>{{ $baja->fecha }}</td>
                             <td>
                                 <a href="{{ route('baja_ninios.edit', $baja->id_baja) }}" 
-                                   class="btn btn-warning btn-sm fw-bold mb-1" style="background-color: #ffc107; border: none;">
+                                   class="btn btn-warning btn-sm fw-bold mb-1" style="border: none;">
                                    Editar
                                 </a>
 
@@ -40,7 +41,7 @@
                                     @csrf 
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm fw-bold" 
-                                            style="background-color: #dc3545; border: none;" 
+                                            style="border: none;" 
                                             onclick="return confirm('¿Seguro que quieres eliminar este registro?')">
                                         Eliminar
                                     </button>
@@ -52,7 +53,6 @@
                 </table>
             </div>
 
-            {{-- Mensaje si la tabla está vacía --}}
             @if($bajas->isEmpty())
                 <p class="text-center mt-3">No hay registros de bajas disponibles.</p>
             @endif
